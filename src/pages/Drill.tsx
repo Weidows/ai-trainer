@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import theory from '../data/theory.json'
 import practical from '../data/practical.json'
 import type { Kind, Question, Task } from '../types'
@@ -56,6 +56,8 @@ function TheoryDrill() {
   const [mix, setMix] = useState(false)
   const [seed, setSeed] = useState(() => Date.now())
   const [idx, setIdx] = useState(0)
+  // 每次点筛选按钮都 +1，用于重新取一批题（即使点的还是同一个筛选）
+  const [nonce, setNonce] = useState(0)
 
   const chapters = useMemo(() => {
     const seen: { key: string; name: string; n: number }[] = []
@@ -67,18 +69,28 @@ function TheoryDrill() {
     return seen
   }, [])
 
+  // 题目列表按「筛选条件」定格：答题后不会因为 marks 变化把当前题挤出列表
+  const filterKey = `${filter}|${chapter}|${scope}|${mix}|${seed}|${nonce}`
+  const snapRef = useRef<{ key: string; ids: string[] } | null>(null)
   const list = useMemo(() => {
-    let arr = THEORY
-    if (filter !== 'all') arr = arr.filter(q => q.kind === filter)
-    if (chapter !== 'all') arr = arr.filter(q => q.chapter === chapter)
-    if (scope === 'wrong') arr = arr.filter(q => marks[q.id]?.r === 'wrong')
-    if (scope === 'todo') arr = arr.filter(q => !marks[q.id])
-    return mix ? shuffleWithSeed(arr, seed) : arr
-  }, [filter, chapter, scope, marks, mix, seed])
+    if (snapRef.current?.key !== filterKey) {
+      let arr = THEORY
+      if (filter !== 'all') arr = arr.filter(q => q.kind === filter)
+      if (chapter !== 'all') arr = arr.filter(q => q.chapter === chapter)
+      if (scope === 'wrong') arr = arr.filter(q => marks[q.id]?.r === 'wrong')
+      if (scope === 'todo') arr = arr.filter(q => !marks[q.id])
+      if (mix) arr = shuffleWithSeed(arr, seed)
+      snapRef.current = { key: filterKey, ids: arr.map(q => q.id) }
+    }
+    const byId = new Map(THEORY.map(q => [q.id, q]))
+    return snapRef.current.ids.map(id => byId.get(id)!).filter(Boolean)
+    // marks 故意不进依赖：只在筛选条件变化时重新取题
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterKey])
 
   useEffect(() => {
     setIdx(0)
-  }, [filter, chapter, scope, mix, seed])
+  }, [filterKey])
 
   const q = list[Math.min(idx, list.length - 1)]
   const mark = q ? marks[q.id] : undefined
@@ -97,7 +109,10 @@ function TheoryDrill() {
             {(['all', 'judge', 'single', 'multi'] as Filter[]).map(f => (
               <button
                 key={f}
-                onClick={() => setFilter(f)}
+                onClick={() => {
+                  setFilter(f)
+                  setNonce(n => n + 1)
+                }}
                 className={cn(
                   'min-h-[34px] rounded px-2.5 py-1 text-[12px] font-medium transition sm:min-h-0',
                   filter === f ? 'bg-panel text-ink shadow-sm' : 'text-ink3 hover:text-ink2',
@@ -110,7 +125,10 @@ function TheoryDrill() {
 
           <select
             value={chapter}
-            onChange={e => setChapter(e.target.value)}
+            onChange={e => {
+              setChapter(e.target.value)
+              setNonce(n => n + 1)
+            }}
             className="focus-ring min-h-[34px] max-w-[52%] flex-1 rounded-md border border-line bg-panel px-2 py-1.5 text-[12px] text-ink2 sm:flex-none"
           >
             <option value="all">全部单元（{THEORY.length}）</option>
@@ -131,7 +149,10 @@ function TheoryDrill() {
             ).map(([k, label]) => (
               <button
                 key={k}
-                onClick={() => setScope(k)}
+                onClick={() => {
+                  setScope(k)
+                  setNonce(n => n + 1)
+                }}
                 className={cn(
                   'min-h-[34px] rounded-md border px-2.5 py-1 text-[12px] transition sm:min-h-0',
                   scope === k ? 'border-ink/30 bg-panel2 font-medium text-ink' : 'border-line text-ink3 hover:text-ink2',
@@ -144,7 +165,10 @@ function TheoryDrill() {
 
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => setMix(v => !v)}
+              onClick={() => {
+                setMix(v => !v)
+                setNonce(n => n + 1)
+              }}
               aria-pressed={mix}
               title="打散题目顺序，跨题型、跨单元随机排列"
               className={cn(
@@ -161,7 +185,10 @@ function TheoryDrill() {
             </button>
             {mix && (
               <button
-                onClick={() => setSeed(Date.now())}
+                onClick={() => {
+                  setSeed(Date.now())
+                  setNonce(n => n + 1)
+                }}
                 title="重新洗一副"
                 className="focus-ring min-h-[34px] rounded-md border border-line px-2 py-1 text-[11.5px] text-ink3 hover:text-ink sm:min-h-0"
               >
@@ -174,7 +201,13 @@ function TheoryDrill() {
             <span className="tabular">
               本组 {doneInList}/{list.length} · 正确率 {doneInList ? pct(rightInList, doneInList) : 0}%
             </span>
-            <button onClick={reset} className="hover:text-bad">
+            <button
+              onClick={() => {
+                reset()
+                setNonce(n => n + 1)
+              }}
+              className="hover:text-bad"
+            >
               重置进度
             </button>
           </div>
