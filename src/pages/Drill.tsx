@@ -102,6 +102,46 @@ function TheoryDrill() {
   const next = () => setIdx(i => Math.min(list.length - 1, i + 1))
   const prev = () => setIdx(i => Math.max(0, i - 1))
 
+  // 滚轮翻题：默认开，可关；一次滚动只切一题，滚动停下才解锁
+  const [wheelOn, setWheelOn] = useState(true)
+  const wheelLock = useRef(false)
+  const wheelTimer = useRef<number | undefined>(undefined)
+  const wheelRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const el = wheelRef.current
+    if (!el) return
+    // 必须用非被动监听，否则无法阻止页面跟着一起滚
+    const onWheel = (e: WheelEvent) => {
+      if (!wheelOn) return
+      // 只认纵向滚动，横向滚动交给浏览器
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return
+      // 抖动一下的小 delta 不算
+      if (Math.abs(e.deltaY) < 6) return
+      const dir = e.deltaY > 0 ? 1 : -1
+      const atEdge = dir > 0 ? idx >= list.length - 1 : idx <= 0
+      if (atEdge) return
+      e.preventDefault()
+      // 一次手势只翻一题：滚动期间不断续期，停下来才解锁
+      if (!wheelLock.current) {
+        wheelLock.current = true
+        dir > 0 ? next() : prev()
+      }
+      window.clearTimeout(wheelTimer.current)
+      wheelTimer.current = window.setTimeout(() => {
+        wheelLock.current = false
+      }, 320)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    // 注意：清理时只解绑监听，不能清掉解锁定时器，
+    // 否则翻题导致 idx 变化会重新跑这个 effect，把定时器一起取消，锁就再也解不开
+    return () => el.removeEventListener('wheel', onWheel)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wheelOn, idx, list.length])
+
+  // 卸载时才清定时器
+  useEffect(() => () => window.clearTimeout(wheelTimer.current), [])
+
   // 侧栏「最近作答」：按作答时间倒序取 5 条，仅显示当前列表里的题
   const recent = useMemo(() => {
     const inList = new Set(list.map(x => x.id))
@@ -209,6 +249,24 @@ function TheoryDrill() {
             )}
           </div>
 
+          <button
+            onClick={() => setWheelOn(v => !v)}
+            aria-pressed={wheelOn}
+            title="在题目区域上下滚动鼠标滚轮切换题目"
+            className={cn(
+              'focus-ring press flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-[13px] transition sm:min-h-0',
+              wheelOn
+                ? 'border-accent/40 bg-accentsoft font-medium text-accent'
+                : 'border-line text-ink3 hover:text-ink2',
+            )}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="7" y="2" width="10" height="20" rx="5" />
+              <path d="M12 6v3" />
+            </svg>
+            滚轮翻题
+          </button>
+
           <div className="ml-auto flex items-center gap-3 text-[12.5px] text-ink3">
             <span className="tabular hidden xl:inline">
               本组 {doneInList}/{list.length} · 正确率 {doneInList ? pct(rightInList, doneInList) : 0}%
@@ -233,7 +291,7 @@ function TheoryDrill() {
         <Empty>{scope === 'wrong' ? '还没有错题，继续刷。' : '这个筛选条件下没有题目。'}</Empty>
       ) : (
         <div className="grid flex-1 gap-4 xl:grid-cols-[minmax(0,1fr)_268px]">
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div ref={wheelRef} className="flex min-w-0 flex-1 flex-col gap-4">
           <QuestionCard
             className="min-h-[320px] flex-1"
             q={q}
@@ -273,7 +331,7 @@ function TheoryDrill() {
           </div>
 
           <p className="shrink-0 text-center text-[11.5px] text-ink3 xl:hidden">
-            快捷键：← → 翻题 · 1–5 选选项 · Enter 提交多选或进下一题
+            快捷键：← → 翻题 · 滚轮翻题 · 1–5 选选项 · Enter 提交多选或进下一题
           </p>
         </div>
 
@@ -338,6 +396,7 @@ function TheoryDrill() {
             <div className="rounded-xl border border-line bg-panel2 px-4 py-3 text-[11.5px] leading-[1.9] text-ink3">
               <div className="mb-1 font-semibold text-ink2">快捷键</div>
               <div>← → 翻题</div>
+              <div>滚轮上下翻题{wheelOn ? '' : '（已关）'}</div>
               <div>1–5 选选项</div>
               <div>Enter 提交多选 / 下一题</div>
             </div>
