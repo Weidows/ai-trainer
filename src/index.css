@@ -124,10 +124,12 @@ code {
   outline-offset: 2px;
 }
 
+/* ---------------- 动效 ---------------- */
+
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(9px);
   }
   to {
     opacity: 1;
@@ -135,13 +137,147 @@ code {
   }
 }
 
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.965) translateY(5px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.006) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shakeX {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  18% {
+    transform: translateX(-4px);
+  }
+  36% {
+    transform: translateX(4px);
+  }
+  54% {
+    transform: translateX(-3px);
+  }
+  72% {
+    transform: translateX(2px);
+  }
+  88% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
 .enter {
-  animation: fadeUp 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: fadeUp 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.enter-pop {
+  animation: popIn 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* 换题：题干与选项整体轻微上浮，配合 key 触发 */
+.q-swap {
+  animation: fadeUp 0.26s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.anim-pop {
+  animation: popIn 0.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.anim-shake {
+  animation: shakeX 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.anim-slide {
+  animation: slideInLeft 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* 列表逐条淡入 */
+.stagger > * {
+  animation: fadeUp 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.stagger > *:nth-child(3) { animation-delay: 0.08s; }
+.stagger > *:nth-child(4) { animation-delay: 0.11s; }
+.stagger > *:nth-child(5) { animation-delay: 0.14s; }
+.stagger > *:nth-child(6) { animation-delay: 0.17s; }
+.stagger > *:nth-child(7) { animation-delay: 0.2s; }
+.stagger > *:nth-child(8) { animation-delay: 0.23s; }
+
+/* 卡片悬停微抬 */
+.lift {
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px -12px rgba(0, 0, 0, 0.35);
+}
+
+/* 选项按下手感 */
+.press {
+  transition:
+    transform 0.12s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.994);
+}
+
+/* 计时器 / 待办呼吸 */
+.breathe {
+  animation: breathe 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .enter {
+  .enter,
+  .enter-pop,
+  .q-swap,
+  .anim-pop,
+  .anim-shake,
+  .anim-slide,
+  .stagger > *,
+  .breathe {
     animation: none;
+  }
+  .lift,
+  .press {
+    transition: none;
+  }
+  .lift:hover {
+    transform: none;
   }
   html {
     scroll-behavior: auto;
