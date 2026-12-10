@@ -20,7 +20,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md border px-2 py-[2px] text-[11.5px] font-medium leading-5 whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-md border px-2 py-[2px] text-[12px] font-medium leading-5 whitespace-nowrap',
         tones[tone],
         className,
       )}
@@ -62,12 +62,12 @@ export function SectionTitle({
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
         {eyebrow && (
-          <div className="mb-1 text-[11px] font-semibold tracking-[0.14em] text-ink3 uppercase">
+          <div className="mb-1 text-[11.5px] font-semibold tracking-[0.14em] text-ink3 uppercase">
             {eyebrow}
           </div>
         )}
-        <h2 className="text-[19px] font-semibold tracking-tight text-ink">{title}</h2>
-        {desc && <div className="mt-1 max-w-[62ch] text-[13.5px] leading-relaxed text-ink2">{desc}</div>}
+        <h2 className="text-[21px] font-semibold tracking-tight text-ink">{title}</h2>
+        {desc && <div className="mt-1.5 max-w-[72ch] text-[14px] leading-relaxed text-ink2">{desc}</div>}
       </div>
       {right}
     </div>
@@ -88,12 +88,12 @@ export function Stat({
   tone?: 'default' | 'accent'
 }) {
   return (
-    <div className="rounded-xl border border-line bg-panel px-4 py-3.5">
-      <div className="text-[11.5px] font-medium text-ink3">{label}</div>
+    <div className="lift rounded-xl border border-line bg-panel px-4 py-4">
+      <div className="text-[12px] font-medium text-ink3">{label}</div>
       <div className="mt-1 flex items-baseline gap-1">
         <span
           className={cn(
-            'tabular text-[26px] font-semibold leading-none tracking-tight',
+            'tabular text-[29px] font-semibold leading-none tracking-tight',
             tone === 'accent' ? 'text-accent' : 'text-ink',
           )}
         >
@@ -101,7 +101,7 @@ export function Stat({
         </span>
         {unit && <span className="text-[12px] text-ink3">{unit}</span>}
       </div>
-      {hint && <div className="mt-1.5 text-[11.5px] leading-snug text-ink3">{hint}</div>}
+      {hint && <div className="mt-2 text-[12px] leading-snug text-ink3">{hint}</div>}
     </div>
   )
 }
@@ -134,8 +134,8 @@ export function CopyButton({
         }
       }}
       className={cn(
-        'focus-ring inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel2 font-medium text-ink2 transition hover:border-line2 hover:text-ink active:translate-y-px',
-        small ? 'min-h-[30px] px-2 py-1 text-[11.5px] sm:min-h-0' : 'min-h-[36px] px-3 py-1.5 text-[12.5px] sm:min-h-0',
+        'focus-ring press inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel2 font-medium text-ink2 transition hover:border-line2 hover:text-ink active:translate-y-px',
+        small ? 'min-h-[32px] px-2.5 py-1 text-[12px] sm:min-h-0' : 'min-h-[38px] px-3.5 py-2 text-[13px] sm:min-h-0',
         done && 'border-ok/40 text-ok',
         className,
       )}
@@ -151,7 +151,7 @@ export function CopyButton({
           </>
         )}
       </svg>
-      {done ? '已复制' : label}
+      <span className={cn(done && 'anim-pop')}>{done ? '已复制' : label}</span>
     </button>
   )
 }
@@ -160,7 +160,7 @@ export function Code({ children, className }: { children: string; className?: st
   return (
     <pre
       className={cn(
-        'overflow-x-auto rounded-lg border border-line bg-codebg px-3 py-2.5 text-[12.5px] leading-[1.65] text-ink',
+        'overflow-x-auto rounded-lg border border-line bg-codebg px-3.5 py-3 text-[13px] leading-[1.7] text-ink',
         className,
       )}
     >
@@ -173,12 +173,15 @@ export function Bar({ value, max, tone = 'brand' }: { value: number; max: number
   const w = max ? Math.max(1.5, (value / max) * 100) : 0
   const bg = { brand: 'bg-brand/75', accent: 'bg-accent/80', ok: 'bg-ok/70', bad: 'bg-bad/70' }[tone]
   return (
-    <div className="h-[7px] w-full overflow-hidden rounded-full bg-line/60">
-      <div className={cn('h-full rounded-full transition-[width] duration-500', bg)} style={{ width: `${w}%` }} />
+    <div className="h-[8px] w-full overflow-hidden rounded-full bg-line/60">
+      <div
+      className={cn('h-full rounded-full transition-[width] duration-700 ease-out', bg)}
+      style={{ width: `${w}%` }}
+    />
     </div>
   )
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-xl border border-dashed border-line2 px-4 py-10 text-center text-[13px] text-ink3">{children}</div>
+  return <div className="enter rounded-xl border border-dashed border-line2 px-4 py-12 text-center text-[13.5px] text-ink3">{children}</div>
 }

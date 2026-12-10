@@ -108,17 +108,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <div className="mx-auto flex max-w-[1500px] flex-col lg:flex-row">
+      <div className="mx-auto flex w-full max-w-[1840px] flex-col lg:flex-row">
         {/* 侧边栏 */}
-        <aside className="sticky top-0 z-30 shrink-0 border-b border-line bg-paper/95 backdrop-blur lg:flex lg:h-screen lg:w-[236px] lg:flex-col lg:border-r lg:border-b-0">
-          <div className="flex items-center justify-between px-4 py-3.5 lg:block lg:px-5 lg:py-6">
+        <aside className="sticky top-0 z-30 shrink-0 border-b border-line bg-paper/95 backdrop-blur lg:flex lg:h-screen lg:w-[268px] lg:flex-col lg:border-r lg:border-b-0">
+          <div className="flex items-center justify-between px-4 py-3.5 lg:block lg:px-5 lg:py-7">
             <button onClick={() => go('overview')} className="focus-ring flex items-center gap-2.5 text-left">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-ink text-[13px] font-bold text-paper">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-[14px] font-bold text-paper transition-transform duration-300 hover:scale-105">
                 AI
               </span>
               <span className="leading-tight">
-                <span className="block text-[13.5px] font-semibold tracking-tight">人工智能训练师</span>
-                <span className="block text-[11px] text-ink3">三级 · 备考工作台</span>
+                <span className="block text-[15px] font-semibold tracking-tight">人工智能训练师</span>
+                <span className="block text-[11.5px] text-ink3">三级 · 备考工作台</span>
               </span>
             </button>
             <div className="flex items-center gap-1.5 lg:hidden">
@@ -168,8 +168,8 @@ export default function App() {
                   >
                     {n.icon}
                   </svg>
-                  <span className="text-[13.5px] font-medium">{n.label}</span>
-                  <span className="ml-auto hidden text-[10.5px] text-ink3 lg:block">{n.hint}</span>
+                  <span className="text-[14.5px] font-medium">{n.label}</span>
+                  <span className="ml-auto hidden text-[11px] text-ink3 lg:block">{n.hint}</span>
                 </button>
               )
             })}
@@ -177,19 +177,19 @@ export default function App() {
 
           <div className="hidden px-4 pt-6 pb-6 lg:mt-auto lg:block">
             <div className="rounded-lg border border-line bg-panel2 p-3">
-              <div className="flex items-baseline justify-between text-[11.5px] text-ink3">
+              <div className="flex items-baseline justify-between text-[12px] text-ink3">
                 <span>理论进度</span>
                 <span className="tabular text-ink2">
                   {done} / {THEORY.length}
                 </span>
               </div>
-              <div className="mt-1.5 h-[5px] overflow-hidden rounded-full bg-line/60">
+              <div className="mt-2 h-[6px] overflow-hidden rounded-full bg-line/60">
                 <div
-                  className="h-full rounded-full bg-brand/70"
+                  className="h-full rounded-full bg-brand/70 transition-[width] duration-700 ease-out"
                   style={{ width: `${Math.min(100, (done / THEORY.length) * 100)}%` }}
                 />
               </div>
-              <div className="mt-2 flex justify-between text-[11px] text-ink3">
+              <div className="mt-2 flex justify-between text-[11.5px] text-ink3">
                 <span>答对 {right}</span>
                 <span>正确率 {done ? Math.round((right / done) * 100) : 0}%</span>
               </div>
@@ -215,23 +215,23 @@ export default function App() {
                 </svg>
               </a>
             </div>
-            <div className="mt-4 text-[10.5px] leading-relaxed text-ink3">
+            <div className="mt-4 text-[11px] leading-relaxed text-ink3">
               题库 {THEORY.length} 题 · 实操 {TASKS.length} 题
             </div>
-            <div className="mt-3 border-t border-line pt-3 text-[10.5px] leading-[1.7] text-ink3">
+            <div className="mt-3 border-t border-line pt-3 text-[11px] leading-[1.7] text-ink3">
               <Credit />
             </div>
           </div>
         </aside>
 
         {/* 主内容 */}
-        <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-10 lg:py-9 lg:pb-9">
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-12 lg:py-10 lg:pb-10">
           {route === 'overview' && <Overview onGo={go} />}
           {route === 'drill' && <Drill />}
           {route === 'cheat' && <Cheat />}
           {route === 'mock' && <Mock />}
           {/* 移动端没有侧栏，出处声明留在页面底部 */}
-          <footer className="mt-12 border-t border-line pt-4 text-[11px] leading-relaxed text-ink3 lg:hidden">
+          <footer className="mt-12 border-t border-line pt-4 text-[11.5px] leading-relaxed text-ink3 lg:hidden">
             <Credit />
           </footer>
         </main>
@@ -267,7 +267,7 @@ export default function App() {
                 >
                   {n.icon}
                 </svg>
-                <span className="text-[10.5px] font-medium">{n.label}</span>
+                <span className="text-[11px] font-medium">{n.label}</span>
               </button>
             )
           })}
