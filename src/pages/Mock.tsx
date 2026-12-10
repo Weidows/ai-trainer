@@ -59,47 +59,47 @@ export default function Mock() {
       <h1 className="sr-only">模拟考</h1>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        <Card className="p-5">
+        <Card className="lift p-6">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-[15px] font-semibold">理论知识模拟卷</h2>
-              <p className="mt-1 text-[12.5px] text-ink2">190 题 · 100 分 · 90 分钟 · 60 分合格</p>
+              <h2 className="text-[16.5px] font-semibold">理论知识模拟卷</h2>
+              <p className="mt-1 text-[13.5px] text-ink2">190 题 · 100 分 · 90 分钟 · 60 分合格</p>
             </div>
             <Badge tone="brand">机考</Badge>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[11.5px]">
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[12.5px]">
             {[
               ['判断', '40 × 0.5'],
               ['单选', '140 × 0.5'],
               ['多选', '10 × 1'],
             ].map(([a, b]) => (
-              <div key={a} className="rounded-lg bg-panel2 py-2">
+              <div key={a} className="rounded-lg bg-panel2 py-2.5">
                 <div className="text-ink3">{a}</div>
                 <div className="tabular mt-0.5 font-semibold text-ink">{b}</div>
               </div>
             ))}
           </div>
-          <ul className="mt-3 space-y-1 text-[12px] text-ink2">
+          <ul className="mt-4 space-y-1.5 text-[13px] text-ink2">
             <li>· 从 900 道题库随机抽取，题型顺序和考场一致</li>
             <li>· 时间到自动交卷，中途可以翻回答题卡</li>
           </ul>
           <button
             onClick={() => setStage('theory')}
-            className="focus-ring mt-4 w-full rounded-lg bg-ink py-2 text-[13px] font-medium text-paper hover:opacity-90"
+            className="focus-ring press mt-4 w-full rounded-lg bg-ink py-2.5 text-[14px] font-medium text-paper transition hover:opacity-90"
           >
             开始理论模拟（90:00）
           </button>
         </Card>
 
-        <Card className="p-5">
+        <Card className="lift p-6">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-[15px] font-semibold">操作技能模拟卷</h2>
-              <p className="mt-1 text-[12.5px] text-ink2">6 题 · 100 分 · 120 分钟</p>
+              <h2 className="text-[16.5px] font-semibold">操作技能模拟卷</h2>
+              <p className="mt-1 text-[13.5px] text-ink2">6 题 · 100 分 · 120 分钟</p>
             </div>
             <Badge tone="accent">连线考场结构</Badge>
           </div>
-          <div className="mt-3 space-y-1.5 text-[11.5px] text-ink2">
+          <div className="mt-4 space-y-2 text-[12.5px] text-ink2">
             {[
               ['业务分析', '随机 1 题（1.1 / 1.2）', '25 分'],
               ['数据处理规范制定', '必考 2.1.x', '15 分'],
@@ -109,7 +109,7 @@ export default function Mock() {
               ['培训与指导', '随机 1 题（4.1 / 4.2）', '5 分'],
             ].map(([a, b, c]) => (
               <div key={a} className="flex items-center gap-2">
-                <span className="w-[112px] shrink-0 text-ink3">{a}</span>
+                <span className="w-[124px] shrink-0 text-ink3">{a}</span>
                 <span className="flex-1 truncate">{b}</span>
                 <span className="tabular shrink-0 font-semibold text-ink">{c}</span>
               </div>
@@ -120,7 +120,7 @@ export default function Mock() {
           </p>
           <button
             onClick={() => setStage('practical')}
-            className="focus-ring mt-3 w-full rounded-lg border border-line bg-panel py-2 text-[13px] font-medium text-ink hover:border-line2"
+            className="focus-ring press mt-4 w-full rounded-lg border border-line bg-panel py-2.5 text-[14px] font-medium text-ink transition hover:border-line2"
           >
             开始实操模拟（120:00）
           </button>
@@ -144,7 +144,7 @@ export default function Mock() {
         ) : (
           <Card className="divide-y divide-line/70">
             {history.map(h => (
-              <div key={h.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-[12.5px]">
+              <div key={h.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-[13px]">
                 <Badge tone={h.kind === 'theory' ? 'brand' : 'accent'}>{h.kind === 'theory' ? '理论' : '实操'}</Badge>
                 <span className="font-medium">{h.title}</span>
                 <span className="tabular text-ink3">{new Date(h.at).toLocaleString('zh-CN', { hour12: false })}</span>
@@ -250,12 +250,12 @@ function TheoryExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void; o
   return (
     <div className="enter">
       {/* 顶栏 */}
-      <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-12 lg:px-12">
         <Badge tone="brand">理论模拟</Badge>
         <span className="tabular text-[12px] text-ink2">
           已答 {answeredCount}/{items.length}
         </span>
-        <div className="tabular rounded-md border border-line bg-panel px-2.5 py-1 font-mono text-[13px] font-semibold">
+        <div className="tabular rounded-lg border border-line bg-panel px-3 py-1 font-mono text-[14px] font-semibold">
           {fmtClock(left)}
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -264,13 +264,13 @@ function TheoryExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void; o
               <span className="text-[11.5px] text-ink3">未答 {items.length - answeredCount} 题按错算</span>
               <button
                 onClick={finish}
-                className="focus-ring rounded-lg bg-bad px-3.5 py-1.5 text-[12.5px] font-medium text-white"
+                className="focus-ring press rounded-lg bg-bad px-4 py-2 text-[13px] font-medium text-white transition"
               >
                 确认交卷
               </button>
               <button
                 onClick={() => setConfirming(false)}
-                className="focus-ring rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-ink3 hover:text-ink"
+                className="focus-ring press rounded-lg border border-line px-3 py-2 text-[12.5px] text-ink3 transition hover:border-line2 hover:text-ink"
               >
                 继续答题
               </button>
@@ -278,7 +278,7 @@ function TheoryExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void; o
           ) : (
             <button
               onClick={() => setConfirming(true)}
-              className="focus-ring rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-paper"
+              className="focus-ring press rounded-lg bg-ink px-4 py-2 text-[13px] font-medium text-paper transition hover:opacity-90"
             >
               交卷
             </button>
@@ -287,16 +287,17 @@ function TheoryExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void; o
             onClick={() => {
               if (confirm('退出模拟考？本次作答不会保存。')) onQuit()
             }}
-            className="focus-ring rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-ink3 hover:text-ink"
+            className="focus-ring press rounded-lg border border-line px-3 py-2 text-[12.5px] text-ink3 transition hover:border-line2 hover:text-ink"
           >
             退出
           </button>
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_216px]">
-        <div className="space-y-3">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_248px]">
+        <div className="flex min-h-[calc(100dvh_-_13rem)] flex-col gap-3">
           <QuestionCard
+            className="flex-1"
             q={it.q}
             picked={it.picked}
             revealed={false}
@@ -306,21 +307,21 @@ function TheoryExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void; o
             nextLabel="下一题"
             label={`第 ${cur + 1} 题 · 共 ${items.length}`}
           />
-          <div className="flex items-center justify-between">
+          <div className="flex shrink-0 items-center justify-between">
             <button
               onClick={() => setCur(c => Math.max(0, c - 1))}
               disabled={cur === 0}
-              className="focus-ring rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-ink2 disabled:opacity-40"
+              className="focus-ring press rounded-lg border border-line bg-panel px-4 py-2 text-[13px] text-ink2 transition hover:border-line2 hover:text-ink disabled:opacity-40"
             >
               ← 上一题
             </button>
-            <span className="tabular text-[12px] text-ink3">
+            <span className="tabular text-[13px] text-ink3">
               {cur + 1} / {items.length}
             </span>
             <button
               onClick={() => setCur(c => Math.min(items.length - 1, c + 1))}
               disabled={cur === items.length - 1}
-              className="focus-ring rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-ink2 disabled:opacity-40"
+              className="focus-ring press rounded-lg border border-line bg-panel px-4 py-2 text-[13px] text-ink2 transition hover:border-line2 hover:text-ink disabled:opacity-40"
             >
               下一题 →
             </button>
@@ -349,13 +350,13 @@ function TheoryExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void; o
               跳到未答 →
             </button>
           </div>
-          <div className="grid max-h-[420px] grid-cols-7 gap-1 overflow-y-auto pr-1">
+          <div className="grid max-h-[520px] grid-cols-7 gap-1.5 overflow-y-auto pr-1">
             {items.map((x, i) => (
               <button
                 key={x.q.id}
                 onClick={() => setCur(i)}
                 className={cn(
-                  'tabular h-6 rounded text-[10.5px] font-medium transition',
+                  'tabular press h-7 rounded-md text-[11.5px] font-medium transition',
                   i === cur
                     ? 'ring-2 ring-accent ring-offset-1 ring-offset-panel'
                     : '',
@@ -436,12 +437,12 @@ function PracticalExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void
 
   return (
     <div className="enter">
-      <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-0 z-20 -mx-4 mb-4 flex flex-wrap items-center gap-3 border-b border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-12 lg:px-12">
         <Badge tone="accent">实操模拟</Badge>
         <span className="tabular text-[12px] text-ink2">
           第 {cur + 1}/6 题 · 已填 {doneBlanks}/{totalBlanks} 空
         </span>
-        <div className="tabular rounded-md border border-line bg-panel px-2.5 py-1 font-mono text-[13px] font-semibold">
+        <div className="tabular rounded-lg border border-line bg-panel px-3 py-1 font-mono text-[14px] font-semibold">
           {fmtClock(left)}
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -449,13 +450,13 @@ function PracticalExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void
             <>
               <button
                 onClick={finish}
-                className="focus-ring rounded-lg bg-bad px-3.5 py-1.5 text-[12.5px] font-medium text-white"
+                className="focus-ring rounded-lg bg-bad px-4 py-2 text-[13px] font-medium text-white"
               >
                 确认交卷
               </button>
               <button
                 onClick={() => setConfirming(false)}
-                className="focus-ring rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-ink3 hover:text-ink"
+                className="focus-ring press rounded-lg border border-line px-3 py-2 text-[12.5px] text-ink3 transition hover:border-line2 hover:text-ink"
               >
                 继续
               </button>
@@ -463,7 +464,7 @@ function PracticalExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void
           ) : (
             <button
               onClick={() => setConfirming(true)}
-              className="focus-ring rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-paper"
+              className="focus-ring press rounded-lg bg-ink px-4 py-2 text-[13px] font-medium text-paper transition hover:opacity-90"
             >
               交卷
             </button>
@@ -472,7 +473,7 @@ function PracticalExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void
             onClick={() => {
               if (confirm('退出模拟考？')) onQuit()
             }}
-            className="focus-ring rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-ink3 hover:text-ink"
+            className="focus-ring press rounded-lg border border-line px-3 py-2 text-[12.5px] text-ink3 transition hover:border-line2 hover:text-ink"
           >
             退出
           </button>
@@ -488,7 +489,7 @@ function PracticalExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void
               key={t.id}
               onClick={() => setCur(i)}
               className={cn(
-                'rounded-md border px-2.5 py-1 text-[11.5px] transition',
+                'press rounded-lg border px-3 py-1.5 text-[12.5px] transition',
                 i === cur ? 'border-ink/40 bg-panel2 font-medium text-ink' : 'border-line text-ink3 hover:text-ink2',
               )}
             >
@@ -509,14 +510,14 @@ function PracticalExam({ onSubmit, onQuit }: { onSubmit: (r: MockResult) => void
         <button
           onClick={() => setCur(c => Math.max(0, c - 1))}
           disabled={cur === 0}
-          className="focus-ring rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-ink2 disabled:opacity-40"
+          className="focus-ring press rounded-lg border border-line bg-panel px-4 py-2 text-[13px] text-ink2 transition hover:border-line2 hover:text-ink disabled:opacity-40"
         >
           ← 上一题
         </button>
         <button
           onClick={() => setCur(c => Math.min(paper.length - 1, c + 1))}
           disabled={cur === paper.length - 1}
-          className="focus-ring rounded-lg border border-line bg-panel px-3 py-1.5 text-[12.5px] text-ink2 disabled:opacity-40"
+          className="focus-ring press rounded-lg border border-line bg-panel px-4 py-2 text-[13px] text-ink2 transition hover:border-line2 hover:text-ink disabled:opacity-40"
         >
           下一题 →
         </button>
@@ -537,7 +538,7 @@ function Report({ report, onBack }: { report: MockResult; onBack: () => void }) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="mb-1 text-[11px] font-semibold tracking-[0.14em] text-ink3 uppercase">Report</div>
-          <h1 className="text-[24px] font-semibold tracking-tight">成绩单 · {report.title}</h1>
+          <h1 className="text-[27px] font-semibold tracking-tight">成绩单 · {report.title}</h1>
         </div>
         <button
           onClick={onBack}
@@ -559,11 +560,11 @@ function Report({ report, onBack }: { report: MockResult; onBack: () => void }) 
       </div>
 
       <Card className="p-4">
-        <h3 className="mb-3 text-[13px] font-semibold">分块正确率</h3>
-        <div className="space-y-2.5">
+        <h3 className="mb-3 text-[14px] font-semibold">分块正确率</h3>
+        <div className="stagger space-y-2.5">
           {entries.map(([name, v]) => (
             <div key={name} className="flex items-center gap-3">
-              <div className="w-[190px] shrink-0 truncate text-[12px] text-ink2">{name}</div>
+              <div className="w-[210px] shrink-0 truncate text-[13px] text-ink2">{name}</div>
               {v.total === 0 ? (
                 <div className="flex-1 text-[11.5px] text-ink3">非代码题，无填空可判</div>
               ) : (
@@ -571,7 +572,7 @@ function Report({ report, onBack }: { report: MockResult; onBack: () => void }) 
                   <Bar value={v.right} max={max} tone={pct(v.right, v.total) >= 60 ? 'ok' : 'bad'} />
                 </div>
               )}
-              <div className="tabular w-[92px] shrink-0 text-right text-[11.5px] text-ink3">
+              <div className="tabular w-[104px] shrink-0 text-right text-[12.5px] text-ink3">
                 {v.total === 0 ? '—' : `${v.right}/${v.total} · ${pct(v.right, v.total)}%`}
               </div>
             </div>
@@ -580,34 +581,42 @@ function Report({ report, onBack }: { report: MockResult; onBack: () => void }) 
       </Card>
 
       {report.wrongIds.length > 0 && (
-        <Card className="p-4">
-          <h3 className="mb-2 text-[13px] font-semibold">
+        <Card className="p-5">
+          <h3 className="mb-2 text-[14px] font-semibold">
             {report.kind === 'theory' ? '错题回顾' : '需要再过一遍的题'}
           </h3>
           <div className="space-y-2">
-            {report.wrongIds.slice(0, 60).map(id => {
+            {report.wrongIds.slice(0, 60).map((id, wi) => {
               const q = report.kind === 'theory' ? THEORY.find(x => x.id === id) : undefined
               const t = report.kind === 'practical' ? TASKS.find(x => x.id === id) : undefined
               if (q)
                 return (
-                  <div key={id} className="rounded-lg border border-line bg-panel2 px-3 py-2">
-                    <div className="flex items-center gap-2 text-[11px] text-ink3">
+                  <div
+                    key={id}
+                    style={{ animationDelay: `${Math.min(wi, 12) * 30}ms` }}
+                    className="anim-slide rounded-lg border border-line bg-panel2 px-4 py-2.5"
+                  >
+                    <div className="flex items-center gap-2 text-[11.5px] text-ink3">
                       <Badge tone="neutral">{q.kindName}</Badge>
                       <span>{q.chapterName}</span>
                       <span className="ml-auto font-mono">答案 {q.answer}</span>
                     </div>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink">{q.stem}</p>
-                    {q.explain && <p className="mt-1 text-[11.5px] leading-relaxed text-ink3">{q.explain}</p>}
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ink">{q.stem}</p>
+                    {q.explain && <p className="mt-1 text-[12.5px] leading-relaxed text-ink3">{q.explain}</p>}
                   </div>
                 )
               if (t)
                 return (
-                  <div key={id} className="rounded-lg border border-line bg-panel2 px-3 py-2">
-                    <div className="flex items-center gap-2 text-[11px] text-ink3">
+                  <div
+                    key={id}
+                    style={{ animationDelay: `${Math.min(wi, 12) * 30}ms` }}
+                    className="anim-slide rounded-lg border border-line bg-panel2 px-4 py-2.5"
+                  >
+                    <div className="flex items-center gap-2 text-[11.5px] text-ink3">
                       <Badge tone="neutral">{t.id}</Badge>
                       <span>{t.unitName}</span>
                     </div>
-                    <p className="mt-1 text-[12.5px] text-ink">{t.title}</p>
+                    <p className="mt-1 text-[13.5px] text-ink">{t.title}</p>
                   </div>
                 )
               return null

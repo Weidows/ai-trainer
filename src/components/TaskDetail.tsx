@@ -97,7 +97,7 @@ function SkeletonEditor({
 
   return (
     <div className="overflow-x-auto rounded-lg border border-line bg-codebg">
-      <div className="min-w-[520px] px-3 py-2.5 font-mono text-[12px] leading-[2.15]">
+      <div className="min-w-[560px] px-4 py-3.5 font-mono text-[13px] leading-[2.3]">
         {cells.map(cell => (
           <div key={cell.ci} className={cn(cell.ci > 0 && 'mt-3 border-t border-line/60 pt-2.5')}>
             {cell.lines.map((line, i) => {
@@ -156,7 +156,7 @@ function BlankInput({
         style={{ width: `${width}ch` }}
         placeholder="________"
         className={cn(
-          'mx-[1px] rounded-sm border-b bg-transparent px-1 text-[12px] outline-none transition placeholder:text-ink3/70',
+          'mx-[1px] rounded-sm border-b bg-transparent px-1 text-[13px] outline-none transition placeholder:text-ink3/70',
           !checked && 'border-line2 focus:border-accent focus:bg-panel',
           !checked && !value && 'border-dashed bg-panel2/60',
           checked && ok && 'border-ok/60 bg-oksoft text-ok',
@@ -195,7 +195,7 @@ export default function TaskDetail({ task }: { task: Task }) {
             <Badge tone="neutral">满分 {task.fullScore}</Badge>
             {task.hasCode && <Badge tone="ok">{total} 个空</Badge>}
           </div>
-          <h2 className="mt-2 text-[19px] leading-snug font-semibold tracking-tight">{task.title}</h2>
+          <h2 className="mt-2.5 text-[21px] leading-snug font-semibold tracking-tight">{task.title}</h2>
         </div>
         <div className="flex flex-wrap gap-1.5">
           <CopyButton text={() => taskToText(task)} label="复制整题" />
@@ -203,13 +203,13 @@ export default function TaskDetail({ task }: { task: Task }) {
             <>
               <button
                 onClick={() => downloadFile(`${task.id}.ipynb`, buildIpynb(task, mine))}
-                className="focus-ring min-h-[36px] rounded-lg border border-line bg-panel2 px-3 py-1.5 text-[12.5px] font-medium text-ink2 hover:border-line2 hover:text-ink sm:min-h-0"
+                className="focus-ring press min-h-[38px] rounded-lg border border-line bg-panel2 px-3.5 py-2 text-[13px] font-medium text-ink2 transition hover:border-line2 hover:text-ink sm:min-h-0"
               >
                 下载填好的 ipynb
               </button>
               <button
                 onClick={() => setShowAnswer(v => !v)}
-                className="focus-ring min-h-[36px] rounded-lg border border-line bg-panel2 px-3 py-1.5 text-[12.5px] font-medium text-ink2 hover:border-line2 hover:text-ink sm:min-h-0"
+                className="focus-ring press min-h-[38px] rounded-lg border border-line bg-panel2 px-3.5 py-2 text-[13px] font-medium text-ink2 transition hover:border-line2 hover:text-ink sm:min-h-0"
               >
                 {showAnswer ? '隐藏答案' : '显示答案'}
               </button>
@@ -218,27 +218,31 @@ export default function TaskDetail({ task }: { task: Task }) {
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <Card className="p-4 sm:p-5">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <Card className="p-5 sm:p-6">
           <Blocks task={task} />
         </Card>
 
         <div className="space-y-4">
           <Card className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-line bg-panel2 px-4 py-2.5">
-              <h3 className="text-[13px] font-semibold">评分细则</h3>
-              <span className="tabular text-[11.5px] text-ink3">
+            <div className="flex items-center justify-between border-b border-line bg-panel2 px-4 py-3">
+              <h3 className="text-[13.5px] font-semibold">评分细则</h3>
+              <span className="tabular text-[12px] text-ink3">
                 合计 {task.rubric.reduce((a, r) => a + r.score, 0)} 分
               </span>
             </div>
-            <div className="max-h-[420px] overflow-y-auto">
-              <table className="w-full text-[12px]">
+            <div className="max-h-[520px] overflow-y-auto">
+              <table className="w-full text-[12.5px]">
                 <tbody>
-                  {task.rubric.map(r => (
-                    <tr key={r.id} className="border-b border-line/60 last:border-0">
-                      <td className="w-[42px] px-2.5 py-1.5 align-top font-mono text-[11px] text-ink3">{r.id}</td>
-                      <td className="w-[34px] px-1 py-1.5 align-top text-right font-semibold tabular">{r.score}</td>
-                      <td className="px-2.5 py-1.5 leading-relaxed text-ink2">{r.desc}</td>
+                  {task.rubric.map((r, ri) => (
+                    <tr
+                      key={r.id}
+                      style={{ animationDelay: `${Math.min(ri, 14) * 22}ms` }}
+                      className="anim-slide border-b border-line/60 transition-colors last:border-0 hover:bg-panel2/60"
+                    >
+                      <td className="w-[46px] px-3 py-2 align-top font-mono text-[11.5px] text-ink3">{r.id}</td>
+                      <td className="w-[36px] px-1 py-2 align-top text-right font-semibold tabular">{r.score}</td>
+                      <td className="px-3 py-2 leading-relaxed text-ink2">{r.desc}</td>
                     </tr>
                   ))}
                   {!task.rubric.length && (
@@ -254,15 +258,15 @@ export default function TaskDetail({ task }: { task: Task }) {
           {task.hasCode && (
             <Card className="p-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-[13px] font-semibold">填空判分</h3>
-                <span className="tabular text-[11.5px] text-ink3">
+                <h3 className="text-[13.5px] font-semibold">填空判分</h3>
+                <span className="tabular text-[12px] text-ink3">
                   已填 {filledCount}/{total}
                 </span>
               </div>
               <div className="mt-2 flex items-center gap-2">
                 <button
                   onClick={check}
-                  className="focus-ring rounded-lg bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-paper"
+                  className="focus-ring press rounded-lg bg-ink px-4 py-2 text-[13px] font-medium text-paper transition hover:opacity-90"
                 >
                   检查
                 </button>
@@ -271,12 +275,18 @@ export default function TaskDetail({ task }: { task: Task }) {
                     clear(task.id)
                     setShowAnswer(false)
                   }}
-                  className="focus-ring rounded-lg border border-line px-3 py-1.5 text-[12.5px] text-ink2 hover:border-line2 hover:text-ink"
+                  className="focus-ring press rounded-lg border border-line px-4 py-2 text-[13px] text-ink2 transition hover:border-line2 hover:text-ink"
                 >
                   清空
                 </button>
                 {checked && (
-                  <span className={cn('text-[12.5px] font-semibold', right === total ? 'text-ok' : 'text-accent')}>
+                  <span
+                      key={`${right}-${total}`}
+                      className={cn(
+                        'anim-pop text-[13px] font-semibold',
+                        right === total ? 'text-ok' : 'text-accent',
+                      )}
+                    >
                     {right} / {total} 空正确
                   </span>
                 )}
@@ -293,8 +303,8 @@ export default function TaskDetail({ task }: { task: Task }) {
       {task.hasCode && (
         <Card className="p-4 sm:p-5">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="text-[13px] font-semibold">代码骨架 · 直接在空里敲</h3>
-            <span className="text-right text-[11.5px] text-ink3">
+            <h3 className="text-[13.5px] font-semibold">代码骨架 · 直接在空里敲</h3>
+            <span className="text-right text-[12px] text-ink3">
               <span className="hidden sm:inline">下划线处就是考场上要补的部分</span>
               <span className="sm:hidden">可左右滑动</span>
             </span>
@@ -313,14 +323,14 @@ export default function TaskDetail({ task }: { task: Task }) {
         <Card>
           <button
             onClick={() => setOpenSteps(v => !v)}
-            className="flex w-full items-center gap-2 px-4 py-3 text-left"
+            className="focus-ring flex w-full items-center gap-2 px-5 py-3.5 text-left"
           >
-            <span className={cn('text-ink3 transition-transform', openSteps && 'rotate-90')}>▸</span>
-            <h3 className="text-[13px] font-semibold">图文教程 · 参考实现逐段讲解</h3>
-            <span className="ml-auto text-[11.5px] text-ink3">{task.steps.length} 个步骤</span>
+            <span className={cn('text-ink3 transition-transform duration-200', openSteps && 'rotate-90')}>▸</span>
+            <h3 className="text-[13.5px] font-semibold">图文教程 · 参考实现逐段讲解</h3>
+            <span className="ml-auto text-[12px] text-ink3">{task.steps.length} 个步骤</span>
           </button>
           {openSteps && (
-            <div className="border-t border-line/70 px-4 py-3">
+            <div className="enter border-t border-line/70 px-5 py-4">
               {task.steps.map((st, i) => (
                 <div key={i} className="mb-4 last:mb-0">
                   <div className="mb-1.5 flex items-center gap-2">
@@ -337,7 +347,7 @@ export default function TaskDetail({ task }: { task: Task }) {
                   {st.items.map((it, ii) => (
                     <div key={ii} className="mb-2">
                       <div className="group relative">
-                        <pre className="overflow-x-auto rounded-md border border-line bg-codebg px-2.5 py-1.5 text-[12px] leading-[1.6]">
+                        <pre className="overflow-x-auto rounded-md border border-line bg-codebg px-3 py-2 text-[12.5px] leading-[1.65]">
                           <code>{it.code}</code>
                         </pre>
                         <div className="absolute top-1 right-1 opacity-0 transition group-hover:opacity-100">
