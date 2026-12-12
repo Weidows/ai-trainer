@@ -83,11 +83,66 @@ export type Pitfall = {
   code: string | null
 }
 
+export type TipSignal = {
+  label: string
+  n: number
+  rate: number
+  basis: 'x' | 'y'
+  call: string
+  note: string
+}
+
+export type TipRule = { title: string; body: string }
+
+export type TipTrap = {
+  id: string
+  kind: string
+  type: string
+  severity: '高' | '中' | '低'
+  title: string
+  body: string
+}
+
+export type Tips = {
+  judge: {
+    total: number
+    yes: number
+    no: number
+    bands: { label: string; n: number; yesRate: number }[]
+    signals: TipSignal[]
+  }
+  single: {
+    total: number
+    negCount: number
+    negRate: number
+    longestN: number
+    longestRate: number
+    avgCorrectLen: number
+    avgDistractorLen: number
+    aboveCount: number
+  }
+  multi: {
+    total: number
+    avgLen: number
+    twoCount: number
+    all5: number
+    all5Rate: number
+    lenDist: { len: number; n: number }[]
+    inclAll5Rate: number
+    inclCount: number
+  }
+  note: string
+  traps: TipTrap[]
+  rules: { judge: TipRule[]; single: TipRule[]; multi: TipRule[] }
+  tactics: TipRule[]
+}
+
 export type Cheat = {
   memo: { name: string; rows: MemoRow[] }[]
   memoCount: number
   stats: CheatStats
   pitfalls: Pitfall[]
+  tips: Tips
   practicalCount: number
   blankCount: number
 }
