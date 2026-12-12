@@ -85,6 +85,9 @@ function routeFromHash(): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash)
+  // 刷题页的子页面（理论 / 实操）与当前打开的实操题，都放到侧栏控制
+  const [drillTab, setDrillTab] = useState<'theory' | 'practical'>('theory')
+  const [openTask, setOpenTask] = useState<string | null>(null)
   const { theme, toggle } = useTheme()
   const { marks } = useMarks()
 
@@ -101,6 +104,7 @@ export default function App() {
   const go = (r: Route) => {
     location.hash = `#/${r}`
     setRoute(r)
+    if (r !== 'drill') setOpenTask(null)
   }
 
   const done = Object.keys(marks).length
@@ -113,12 +117,12 @@ export default function App() {
         <aside className="sticky top-0 z-30 shrink-0 border-b border-line bg-paper/95 backdrop-blur lg:flex lg:h-screen lg:w-[268px] lg:flex-col lg:border-r lg:border-b-0">
           <div className="flex items-center justify-between px-4 py-3.5 lg:block lg:px-5 lg:py-7">
             <button onClick={() => go('overview')} className="focus-ring flex items-center gap-2.5 text-left">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-[14px] font-bold text-paper transition-transform duration-300 hover:scale-105">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink text-[15.5px] font-bold text-paper transition-transform duration-300 hover:scale-105">
                 AI
               </span>
               <span className="leading-tight">
-                <span className="block text-[15px] font-semibold tracking-tight">人工智能训练师</span>
-                <span className="block text-[11.5px] text-ink3">三级 · 备考工作台</span>
+                <span className="block text-[16.5px] font-semibold tracking-tight">人工智能训练师</span>
+                <span className="block text-[12.5px] text-ink3">三级 · 备考工作台</span>
               </span>
             </button>
             <div className="flex items-center gap-1.5 lg:hidden">
@@ -147,37 +151,73 @@ export default function App() {
             {NAV.map(n => {
               const active = route === n.key
               return (
-                <button
-                  key={n.key}
-                  onClick={() => go(n.key)}
-                  className={cn(
-                    'focus-ring group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition',
-                    active ? 'bg-panel text-ink shadow-[0_1px_0_rgba(0,0,0,0.03)]' : 'text-ink2 hover:bg-panel/70 hover:text-ink',
-                  )}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={active ? 'text-accent' : 'text-ink3 group-hover:text-ink2'}
+                <div key={n.key}>
+                  <button
+                    onClick={() => go(n.key)}
+                    className={cn(
+                      'focus-ring group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left transition',
+                      active ? 'bg-panel text-ink shadow-[0_1px_0_rgba(0,0,0,0.03)]' : 'text-ink2 hover:bg-panel/70 hover:text-ink',
+                    )}
                   >
-                    {n.icon}
-                  </svg>
-                  <span className="text-[14.5px] font-medium">{n.label}</span>
-                  <span className="ml-auto hidden text-[11px] text-ink3 lg:block">{n.hint}</span>
-                </button>
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className={active ? 'text-accent' : 'text-ink3 group-hover:text-ink2'}
+                    >
+                      {n.icon}
+                    </svg>
+                    <span className="text-[16px] font-medium">{n.label}</span>
+                    <span className="ml-auto hidden text-[12px] text-ink3 lg:block">{n.hint}</span>
+                  </button>
+
+                  {n.key === 'drill' && active && (
+                    <div className="anim-slide mt-1 mb-1.5 ml-[26px] flex flex-col gap-0.5 border-l border-line pl-2">
+                      {(
+                        [
+                          ['theory', '理论 900'],
+                          ['practical', '实操 40'],
+                        ] as const
+                      ).map(([k, label]) => (
+                        <button
+                          key={k}
+                          onClick={() => {
+                            setDrillTab(k)
+                            setOpenTask(null)
+                          }}
+                          className={cn(
+                            'focus-ring rounded-md px-2.5 py-1.5 text-left text-[14.5px] transition',
+                            drillTab === k
+                              ? 'bg-panel2 font-medium text-ink'
+                              : 'text-ink3 hover:bg-panel2/60 hover:text-ink2',
+                          )}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                      {drillTab === 'practical' && openTask && (
+                        <button
+                          onClick={() => setOpenTask(null)}
+                          className="focus-ring mt-0.5 rounded-md px-2.5 py-1.5 text-left text-[13.5px] text-accent transition hover:bg-accentsoft"
+                        >
+                          ← 返回题目列表
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
               )
             })}
           </nav>
 
           <div className="hidden px-4 pt-6 pb-6 lg:mt-auto lg:block">
             <div className="rounded-lg border border-line bg-panel2 p-3">
-              <div className="flex items-baseline justify-between text-[12px] text-ink3">
+              <div className="flex items-baseline justify-between text-[13px] text-ink3">
                 <span>理论进度</span>
                 <span className="tabular text-ink2">
                   {done} / {THEORY.length}
@@ -189,7 +229,7 @@ export default function App() {
                   style={{ width: `${Math.min(100, (done / THEORY.length) * 100)}%` }}
                 />
               </div>
-              <div className="mt-2 flex justify-between text-[11.5px] text-ink3">
+              <div className="mt-2 flex justify-between text-[12.5px] text-ink3">
                 <span>答对 {right}</span>
                 <span>正确率 {done ? Math.round((right / done) * 100) : 0}%</span>
               </div>
@@ -197,10 +237,10 @@ export default function App() {
             <div className="mt-3 flex items-center gap-1">
               <button
                 onClick={toggle}
-                className="focus-ring flex flex-1 items-center justify-between rounded-lg px-1 py-1.5 text-[11.5px] text-ink3 hover:text-ink"
+                className="focus-ring flex flex-1 items-center justify-between rounded-lg px-1 py-1.5 text-[12.5px] text-ink3 hover:text-ink"
               >
                 <span>{theme === 'dark' ? '深色模式' : '浅色模式'}</span>
-                <span className="rounded border border-line px-1.5 py-0.5 text-[10.5px]">{theme === 'dark' ? '☾' : '☀'}</span>
+                <span className="rounded border border-line px-1.5 py-0.5 text-[11.5px]">{theme === 'dark' ? '☾' : '☀'}</span>
               </button>
               <a
                 href="https://github.com/Weidows/ai-trainer"
@@ -215,10 +255,10 @@ export default function App() {
                 </svg>
               </a>
             </div>
-            <div className="mt-4 text-[11px] leading-relaxed text-ink3">
+            <div className="mt-4 text-[12px] leading-relaxed text-ink3">
               题库 {THEORY.length} 题 · 实操 {TASKS.length} 题
             </div>
-            <div className="mt-3 border-t border-line pt-3 text-[11px] leading-[1.7] text-ink3">
+            <div className="mt-3 border-t border-line pt-3 text-[12px] leading-[1.7] text-ink3">
               <Credit />
             </div>
           </div>
@@ -227,11 +267,21 @@ export default function App() {
         {/* 主内容 */}
         <main className="min-w-0 flex-1 px-4 pt-5 pb-24 sm:px-6 lg:px-12 lg:py-10 lg:pb-10">
           {route === 'overview' && <Overview onGo={go} />}
-          {route === 'drill' && <Drill />}
+          {route === 'drill' && (
+            <Drill
+              tab={drillTab}
+              onTabChange={t => {
+                setDrillTab(t)
+                setOpenTask(null)
+              }}
+              openTaskId={openTask}
+              onOpenTask={setOpenTask}
+            />
+          )}
           {route === 'cheat' && <Cheat />}
           {route === 'mock' && <Mock />}
           {/* 移动端没有侧栏，出处声明留在页面底部 */}
-          <footer className="mt-12 border-t border-line pt-4 text-[11.5px] leading-relaxed text-ink3 lg:hidden">
+          <footer className="mt-12 border-t border-line pt-4 text-[12.5px] leading-relaxed text-ink3 lg:hidden">
             <Credit />
           </footer>
         </main>
@@ -267,7 +317,7 @@ export default function App() {
                 >
                   {n.icon}
                 </svg>
-                <span className="text-[11px] font-medium">{n.label}</span>
+                <span className="text-[12px] font-medium">{n.label}</span>
               </button>
             )
           })}
