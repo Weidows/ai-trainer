@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import type { Task } from '../types'
+import { useMemo, useState, type ReactNode } from 'react'
+import type { Section, Step, Task } from '../types'
 import { Badge, Card, CopyButton } from './ui'
 import { blankRight, buildIpynb, cn, downloadFile, taskToText } from '../lib/utils'
 import { useStored, useTaskAnswers } from '../lib/store'
@@ -7,22 +7,71 @@ import { buildTutorial, type TutorialMap } from '../lib/tutorial'
 
 const BLANK = /_{3,}/
 
-function Blocks({ task }: { task: Task }) {
+/** 粗判一段教程条目是代码还是说明文字 */
+const looksLikeCode = (s: string) => /[=()]|\b(import|print|def|return|lambda|for|if)\b/.test(s)
+
+/** 把答题卷里的挖空标记 ⟦…⟧ 渲染成高亮 */
+function withMarks(text: string) {
+  const out: ReactNode[] = []
+  const re = /⟦([^⟧]*)⟧/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index))
+    out.push(
+      <mark key={m.index} className="rounded bg-accentsoft px-1 py-[1px] font-medium text-accent">
+        {m[1]}
+      </mark>,
+    )
+    last = m.index + m[0].length
+  }
+  if (last < text.length) out.push(text.slice(last))
+  return out.length ? out : text
+}
+
+function Blocks({
+  sections,
+  title,
+  hideTitlePrefix,
+  textifyCode,
+}: {
+  sections: Section[]
+  title?: string
+  hideTitlePrefix?: string
+  textifyCode?: boolean
+}) {
   return (
     <div className="space-y-2.5">
-      {task.sections.map(s => (
+      {sections.map(s => (
         <div key={s.title}>
-          {s.title !== task.title && (
+          {s.title !== title && !(hideTitlePrefix && s.title.startsWith(hideTitlePrefix)) && (
             <h3 className="mt-3 mb-1.5 text-[14.5px] font-semibold text-ink">{s.title}</h3>
           )}
           <div className="space-y-2">
             {s.blocks.map((b, i) => {
               if (b.k === 'h1') return null
+              if (b.k === 'h3') {
+                return (
+                  <h4 key={i} className="mt-2 text-[13px] font-semibold text-ink">
+                    {b.t as string}
+                  </h4>
+                )
+              }
               if (b.k === 'code') {
+                if (textifyCode && !looksLikeCode(b.t as string)) {
+                  return (
+                    <p
+                      key={i}
+                      className="whitespace-pre-wrap rounded-lg border border-line bg-panel2 px-3.5 py-3 text-[13px] leading-[1.9] text-ink2"
+                    >
+                      {withMarks(b.t as string)}
+                    </p>
+                  )
+                }
                 return (
                   <div key={i} className="relative">
                     <pre className="overflow-x-auto rounded-lg border border-line bg-codebg px-3 py-2 text-[13px] leading-[1.6]">
-                      <code>{b.t as string}</code>
+                      <code>{withMarks(b.t as string)}</code>
                     </pre>
                   </div>
                 )
@@ -158,7 +207,14 @@ function BlankInput({
   showAnswer: boolean
 }) {
   const ok = blankRight(value, answer)
-  const width = Math.max(9, Math.min(46, Math.max(value.length, showAnswer ? answer.length : 0) + 2))
+  const width = Math.max(9, Math.min(46, value.length + 2))
+  if (showAnswer) {
+    return (
+      <span className="mx-[1px] rounded-sm bg-accentsoft px-1 text-[14px] font-medium text-accent">
+        {answer || '　'}
+      </span>
+    )
+  }
   return (
     <span className="inline-flex items-baseline">
       <input
@@ -176,17 +232,57 @@ function BlankInput({
           checked && !ok && 'border-bad/60 bg-badsoft text-bad',
         )}
       />
-      {showAnswer && !ok && (
-        <span className="ml-1 rounded bg-oksoft px-1 text-[12px] text-ok">{answer}</span>
-      )}
     </span>
+  )
+}
+
+function StepsView({ steps }: { steps: Step[] }) {
+  return (
+    <div className="space-y-4">
+      {steps.map((st, i) => (
+        <section key={i}>
+          <h4 className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-ink">
+            <span className="grid h-5 w-5 shrink-0 place-items-center rounded bg-brandsoft text-[10.5px] font-semibold text-brand">
+              {i + 1}
+            </span>
+            {st.title}
+          </h4>
+          {st.lead?.map((l, li) => (
+            <p key={li} className="mb-1 text-[12.5px] leading-relaxed text-ink2">
+              {l}
+            </p>
+          ))}
+          {st.items.map((it, ii) => (
+            <div key={ii} className="mb-2 last:mb-0">
+              {looksLikeCode(it.code) ? (
+                <pre className="overflow-x-auto rounded-md border border-line bg-codebg px-3 py-2 text-[12.5px] leading-[1.7]">
+                  <code>{it.code}</code>
+                </pre>
+              ) : (
+                <p className="whitespace-pre-wrap rounded-md border border-line bg-panel2 px-3 py-2 text-[12.5px] leading-[1.85] text-ink2">
+                  {withMarks(it.code)}
+                </p>
+              )}
+              {it.notes.length > 0 && (
+                <ul className="mt-1 space-y-0.5 pl-1">
+                  {it.notes.map((n, ni) => (
+                    <li key={ni} className="text-[11.5px] leading-relaxed text-ink3">
+                      · {n}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
   )
 }
 
 export default function TaskDetail({ task }: { task: Task }) {
   const { answers, setBlank, markChecked, clear } = useTaskAnswers()
   const [showAnswer, setShowAnswer] = useState(false)
-  const [openSteps, setOpenSteps] = useState(true)
   const [rubricOn, setRubricOn] = useState(false)
   const [tutorialOn, setTutorialOn] = useStored<boolean>('tutorial', false)
   const mine = answers[task.id]?.blanks ?? []
@@ -201,6 +297,11 @@ export default function TaskDetail({ task }: { task: Task }) {
     () => (task.hasCode && tutorialOn && task.steps.length ? buildTutorial(task) : undefined),
     [task, tutorialOn],
   )
+  const answerHasMarks = task.answer.some(s =>
+    s.blocks.some(b => typeof b.t === 'string' && b.t.includes('⟦')),
+  )
+  // 代码题里纯文字、非代码的教程步骤 = 主观题答案
+  const subjective = task.hasCode ? task.steps.filter(st => st.items.some(it => !looksLikeCode(it.code))) : []
 
   const check = () => markChecked(task.id, true)
 
@@ -216,17 +317,14 @@ export default function TaskDetail({ task }: { task: Task }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="brand">{task.id}</Badge>
-            <Badge tone="neutral">{task.unitName}</Badge>
-            <Badge tone="accent">{task.subName}</Badge>
-            <Badge tone="neutral">{task.duration}</Badge>
-            <Badge tone="neutral">满分 {task.fullScore}</Badge>
-            {task.hasCode && <Badge tone="ok">{total} 个空</Badge>}
-          </div>
-          <h2 className="mt-2.5 text-[23px] leading-snug font-semibold tracking-tight">{task.title}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Badge tone="brand">{task.id}</Badge>
+          <Badge tone="neutral">{task.unitName}</Badge>
+          <Badge tone="accent">{task.subName}</Badge>
+          <Badge tone="neutral">{task.duration}</Badge>
+          <Badge tone="neutral">满分 {task.fullScore}</Badge>
+          {task.hasCode && <Badge tone="ok">{total} 个空</Badge>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -283,15 +381,14 @@ export default function TaskDetail({ task }: { task: Task }) {
         </Card>
       )}
 
-      {/* 左侧题干 / 右侧代码，方便对照 */}
-      <div className={cn('grid gap-4', task.hasCode && 'lg:grid-cols-2')}>
+      {/* 左侧题干；右侧代码（代码题）或参考答案（非代码题） */}
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card className="min-w-0 p-5 sm:p-6">
-          <Blocks task={task} />
+          <Blocks sections={task.sections} title={task.title} />
         </Card>
 
-        {task.hasCode && (
+        {task.hasCode ? (
           <Card className="flex min-w-0 flex-col p-4 sm:p-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh_-_2rem)] lg:self-start">
-            {/* 代码面板自己的工具条：教程 / 答案 / 清空 */}
             <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1">
               <h3 className="text-[13.5px] font-semibold">代码骨架</h3>
               <span className="tabular text-[12px] text-ink3">
@@ -358,7 +455,6 @@ export default function TaskDetail({ task }: { task: Task }) {
               )}
             </div>
 
-            {/* 判分条：动作和结果都贴着代码 */}
             <div className="mt-3 flex shrink-0 flex-wrap items-center gap-2.5 border-t border-line pt-3">
               <button
                 onClick={check}
@@ -378,59 +474,42 @@ export default function TaskDetail({ task }: { task: Task }) {
               )}
             </div>
           </Card>
+        ) : (
+          <Card className="flex min-w-0 flex-col overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100vh_-_2rem)] lg:self-start">
+            <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel2 px-4 py-3">
+              <h3 className="text-[13.5px] font-semibold">参考答案</h3>
+              {answerHasMarks && (
+                <span className="rounded bg-accentsoft px-1.5 py-[1px] text-[11px] font-medium text-accent">
+                  底色 = 原题挖空处
+                </span>
+              )}
+              <span className="ml-auto text-[12px] text-ink3">
+                {task.steps.length > 0 ? '来自图文教程步骤' : '来自站点答题卷'}
+              </span>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
+              {task.steps.length > 0 ? (
+                <StepsView steps={task.steps} />
+              ) : task.answer.length > 0 ? (
+                <Blocks sections={task.answer} hideTitlePrefix={task.id} textifyCode />
+              ) : (
+                <p className="text-[13px] text-ink3">站点未提供该题参考答案。</p>
+              )}
+            </div>
+          </Card>
         )}
       </div>
 
-      {!task.hasCode && task.steps.length > 0 && (
-        <Card>
-          <button
-            onClick={() => setOpenSteps(v => !v)}
-            className="focus-ring flex w-full items-center gap-2 px-5 py-3.5 text-left"
-          >
-            <span className={cn('text-ink3 transition-transform duration-200', openSteps && 'rotate-90')}>▸</span>
-            <h3 className="text-[13.5px] font-semibold">图文教程 · 参考实现逐段讲解</h3>
-            <span className="ml-auto text-[12px] text-ink3">{task.steps.length} 个步骤</span>
-          </button>
-          {openSteps && (
-            <div className="enter border-t border-line/70 px-5 py-4">
-              {task.steps.map((st, i) => (
-                <div key={i} className="mb-4 last:mb-0">
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="grid h-5 w-5 place-items-center rounded bg-brandsoft text-[10.5px] font-semibold text-brand">
-                      {i + 1}
-                    </span>
-                    <h4 className="text-[12.5px] font-semibold text-ink">{st.title}</h4>
-                  </div>
-                  {st.lead?.map((l, li) => (
-                    <p key={li} className="mb-1 text-[12px] text-ink2">
-                      {l}
-                    </p>
-                  ))}
-                  {st.items.map((it, ii) => (
-                    <div key={ii} className="mb-2">
-                      <div className="group relative">
-                        <pre className="overflow-x-auto rounded-md border border-line bg-codebg px-3 py-2 text-[12.5px] leading-[1.65]">
-                          <code>{it.code}</code>
-                        </pre>
-                        <div className="absolute top-1 right-1 opacity-0 transition group-hover:opacity-100">
-                          <CopyButton text={it.code} label="" small />
-                        </div>
-                      </div>
-                      {it.notes.length > 0 && (
-                        <ul className="mt-1 space-y-0.5 pl-1">
-                          {it.notes.map((n, ni) => (
-                            <li key={ni} className="text-[11.5px] leading-relaxed text-ink3">
-                              · {n}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
+      {/* 代码题的主观部分单独附在下方 */}
+      {task.hasCode && subjective.length > 0 && (
+        <Card className="enter overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line bg-panel2 px-4 py-3">
+            <h3 className="text-[13.5px] font-semibold">主观题参考答案</h3>
+            <span className="text-[12px] text-ink3">规范 / 方案 / 报告类</span>
+          </div>
+          <div className="px-5 py-4">
+            <StepsView steps={subjective} />
+          </div>
         </Card>
       )}
     </div>
