@@ -69,7 +69,7 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
     <div className="space-y-3">
       {/* 全局占比条 */}
       <div>
-        <div className="mb-2 flex items-baseline justify-between text-[12.5px]">
+        <div className="mb-2 flex items-baseline justify-between text-[14px]">
           <span className="text-ink3">
             {hovered ? (
               <span className="text-ink">
@@ -102,7 +102,7 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
             />
           ))}
         </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-ink3">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-ink3">
           {PARTS.map(p => (
             <span key={p} className="flex items-center gap-1.5">
               <i className={cn('h-2 w-2 rounded-sm', styleOf(p).dot)} />
@@ -129,7 +129,7 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
       </div>
 
       {/* 列头 */}
-      <div className="hidden grid-cols-[30px_minmax(0,1fr)_88px_96px_18px] gap-x-3 px-4 text-[11px] tracking-wide text-ink3 sm:grid">
+      <div className="hidden grid-cols-[30px_minmax(0,1fr)_88px_96px_18px] gap-x-3 px-4 text-[12px] tracking-wide text-ink3 sm:grid">
         <span />
         <span>单元 · 题量条</span>
         <span className="text-right">题量 / 占比</span>
@@ -168,15 +168,15 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
                 aria-expanded={isOpen}
                 className="focus-ring grid w-full grid-cols-[26px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition-colors sm:grid-cols-[30px_minmax(0,1fr)_88px_96px_18px]"
               >
-                <span className="tabular text-[11.5px] text-ink3">{String(i + 1).padStart(2, '0')}</span>
+                <span className="tabular text-[12.5px] text-ink3">{String(i + 1).padStart(2, '0')}</span>
 
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="text-[14px] font-medium text-ink">{c.name}</span>
-                    <span className={cn('rounded px-1.5 py-[1px] text-[11px] font-medium', st.soft, st.text)}>
+                    <span className="text-[15.5px] font-medium text-ink">{c.name}</span>
+                    <span className={cn('rounded px-1.5 py-[1px] text-[12px] font-medium', st.soft, st.text)}>
                       {c.part}
                     </span>
-                    <span className="tabular text-[11px] text-ink3 sm:hidden">{c.total} 题</span>
+                    <span className="tabular text-[12px] text-ink3 sm:hidden">{c.total} 题</span>
                   </span>
                   <span className="mt-1.5 flex items-center gap-2">
                     <span className="h-[6px] min-w-0 flex-1 overflow-hidden rounded-full bg-line/50">
@@ -185,23 +185,23 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
                         style={{ width: `${Math.max(2, (c.total / max) * 100)}%` }}
                       />
                     </span>
-                    <span className="tabular hidden shrink-0 text-[11.5px] text-ink3 sm:inline">
+                    <span className="tabular hidden shrink-0 text-[12.5px] text-ink3 sm:inline">
                       判 {c.judge} · 单 {c.single} · 多 {c.multi}
                     </span>
                   </span>
                 </span>
 
-                <span className="tabular hidden text-right text-[13px] text-ink2 sm:block">
+                <span className="tabular hidden text-right text-[14.5px] text-ink2 sm:block">
                   <span className="font-semibold text-ink">{c.total}</span> 题
-                  <span className="ml-1 text-[11px] text-ink3">{pct(c.total, total)}%</span>
+                  <span className="ml-1 text-[12px] text-ink3">{pct(c.total, total)}%</span>
                 </span>
-                <span className="hidden text-right text-[11.5px] text-ink3 sm:block">
+                <span className="hidden text-right text-[12.5px] text-ink3 sm:block">
                   {pointCount} 细目点
                 </span>
                 <span className={cn('hidden text-ink3 transition-transform duration-200 sm:block', isOpen && 'rotate-90')}>
                   ▸
                 </span>
-                <span className="col-span-2 col-start-2 flex items-center justify-between text-[11.5px] text-ink3 sm:hidden">
+                <span className="col-span-2 col-start-2 flex items-center justify-between text-[12.5px] text-ink3 sm:hidden">
                   <span>{pointCount} 细目点 · 约 {Math.round((c.total / total) * 100)} 分</span>
                   <span className={cn('transition-transform', isOpen && 'rotate-90')}>▸</span>
                 </span>
@@ -209,7 +209,7 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
 
               {isOpen && (
                 <div className="enter bg-panel2/70 px-4 pt-1.5 pb-4 pl-[42px] sm:pl-[52px]">
-                  <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-ink3">
+                  <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink3">
                     <span>{pointCount} 个细目点</span>
                     <span className="text-line2">·</span>
                     <span>平均每个细目点 {perPoint} 道复习题</span>
@@ -224,14 +224,14 @@ export default function UnitOutline({ chapters, outline }: { chapters: UnitRow[]
                     <div key={g.name} className="mb-2.5 last:mb-0">
                       <div className="mb-1 flex items-baseline gap-1.5">
                         <span className={cn('h-1.5 w-1.5 rounded-full', st.dot)} />
-                        <span className="text-[12px] font-semibold text-ink2">{g.name}</span>
-                        <span className="tabular text-[10.5px] text-ink3">{g.points.length}</span>
+                        <span className="text-[13px] font-semibold text-ink2">{g.name}</span>
+                        <span className="tabular text-[11.5px] text-ink3">{g.points.length}</span>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {g.points.map(p => (
                           <span
                             key={p}
-                            className="rounded-md border border-line bg-panel px-2 py-[2px] text-[12px] leading-[1.6] text-ink2 transition-colors hover:border-line2"
+                            className="rounded-md border border-line bg-panel px-2 py-[2px] text-[13px] leading-[1.6] text-ink2 transition-colors hover:border-line2"
                           >
                             {p}
                           </span>
