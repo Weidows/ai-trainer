@@ -41,6 +41,8 @@ export type Task = {
   skeleton: string[]
   blanks: Blank[]
   steps: Step[]
+  /** 站点答题卷解析出的参考答案（非代码题才有） */
+  answer: Section[]
   hasCode: boolean
 }
 

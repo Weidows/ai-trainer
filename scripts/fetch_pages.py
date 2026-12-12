@@ -6,7 +6,7 @@ import urllib.request, os
 
 BASE = "https://ai-trainer.nccloudservice.com"
 OUT = os.path.join(os.path.dirname(__file__), "source", "pages")
-KINDS = ["question", "rubric", "code", "step-by-step"]
+KINDS = ["question", "rubric", "code", "step-by-step", "answer-sheet"]
 
 IDS = [f"1.1.{i}" for i in range(1, 6)] + [f"1.2.{i}" for i in range(1, 6)] \
     + [f"2.1.{i}" for i in range(1, 6)] + [f"2.2.{i}" for i in range(1, 6)] \
